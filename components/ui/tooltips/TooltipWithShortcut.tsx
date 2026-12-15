@@ -35,7 +35,7 @@ function TooltipWithShortcut({ description, groupShortcut, then = false, shortcu
           </span>}
           <span className="bg-gray-700 text-gray-300 px-1 py-0.5 rounded-xs font-mono text-xs">{shortcut}</span></span>}
       </div>
-    } enterDelay={750} enterNextDelay={750} placement={placement} componentsProps={{
+    } enterDelay={750} enterNextDelay={750} placement={placement} slotProps={{
       tooltip: {
         sx: {
           backgroundColor: 'transparent',
