@@ -68,7 +68,7 @@
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.2",
     "file-loader": "^6.2.0",
-    "typescript": "^5.1.0",
+    "typescript": "^7.0.0",
     "url-loader": "^4.1.1",
     "webpack": "^5.57.1",
     "wrangler": "^4.130.0"
