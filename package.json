@@ -12,7 +12,8 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@harbur/kubernetic-portal-demo": "^5.0.9",
+    "@fontsource-variable/geist": "^5.3.0",
+    "@kubernetichq/kubernetic-demo": "^5.1.0",
     "@hookform/resolvers": "^7.0.0",
     "@mdx-js/loader": "^3.0.0",
     "@mui/icons-material": "^5.18.0",

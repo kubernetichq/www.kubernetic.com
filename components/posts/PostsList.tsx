@@ -1,55 +1,42 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import React from 'react';
-import Post from '../../types/post';
 import tinytime from 'tinytime';
+import Post from '../../types/post';
 
-const postDateTemplate = tinytime('{MMMM} {DD}, {YYYY}')
+export const postDateTemplate = tinytime('{MMMM} {DD}, {YYYY}')
+
 interface Props { posts: Post[] }
 function PostsList({ posts }: Props) {
   return (
-    <div className="pt-4">
-      <div className="flex flex-col space-y-4">{posts.map(post => <PostRow key={post.slug} post={post} />)}</div>
+    <div className="mt-12 divide-y divide-line border-t border-line">
+      {posts.map(post => <PostRow key={post.slug} post={post} />)}
     </div>
   )
 }
 
 interface PostRowProps { post: Post }
 function PostRow({ post }: PostRowProps) {
-
+  const href = `/blog/${post.slug}`
   return (
-    <div key={post.slug} className="py-12">
-      <article className="space-y-2 xl:grid xl:grid-cols-4 xl:space-y-0 xl:items-baseline">
-          <dl>
-            <dt className="sr-only">Published on</dt>
-            <dd className="text-base leading-6 font-medium text-gray-500">
-              <time dateTime={post.date}>{postDateTemplate.render(new Date(post.date))}</time>
-            </dd>
-          </dl>
-          <div className="space-y-5 xl:col-span-3">
-            <div className="space-y-6">
-              <h2 className="text-2xl leading-8 font-bold tracking-tight">
-                <Link href={`/blog/${post.slug}`} className="text-gray-900">
-                  {post.title}
-                </Link>
-              </h2>
-              {post.coverImage && <img src={post.coverImage} alt={post.title} />}
-              <div className="prose max-w-none text-gray-500">
-                {post.excerpt}
-              </div>
-            </div>
-            <div className="text-base leading-6 font-medium">
-              <Link
-                href={`/blog/${post.slug}`}
-                className="text-teal-500 hover:text-teal-600"
-                aria-label={`Read "${post.title}"`}
-              >
-                Read more &rarr;
-              </Link>
-            </div>
-          </div>
-        </article>
-      </div>
+    <article className="group relative py-10">
+      <time dateTime={post.date} className="text-sm">
+        {postDateTemplate.render(new Date(post.date))}
+      </time>
+      <h2 className="mt-2 text-xl sm:text-2xl font-semibold leading-snug tracking-tight text-ink text-balance">
+        {/* The title's link covers the whole row, so the row is one target. */}
+        <Link href={href} className="text-ink hover:text-ink after:absolute after:inset-0">
+          {post.title}
+        </Link>
+      </h2>
+      {post.coverImage && (
+        <img src={post.coverImage} alt="" className="mt-5 w-full rounded-xl border border-line" />
+      )}
+      {post.excerpt && <p className="mt-4 text-pretty">{post.excerpt}</p>}
+      <p aria-hidden className="mt-4 text-sm font-medium text-primary-hover">
+        Read more <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
+      </p>
+    </article>
   )
 }
 

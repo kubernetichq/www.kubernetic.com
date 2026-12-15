@@ -4,8 +4,6 @@ excerpt: 'FluxCD step by step tutorial with Kubernetic'
 date: '2022-07-04'
 ---
 
-# FluxCD Tutorial
-
 Kubernetic now supports managing FluxCD resources. In this tutorial we'll show how to get started with FluxCD to do Continuous Delivery of your workflow and apply GitOps practices.
 
 ## Getting Started

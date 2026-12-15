@@ -1,6 +1,24 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
 
 @plugin '@tailwindcss/typography';
+
+/*
+  The app's own look (kubernetic-portal's ui/src/index.css, dark mode): Geist, three neutral surfaces
+  each a step lighter as it comes forward, hairline borders and one indigo accent. The site uses the
+  same values so a screenshot sits on the page as the app sits on the desktop.
+*/
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ground: oklch(0.16 0 0);
+  --color-raised: oklch(0.1975 0 0);
+  --color-panel: oklch(0.235 0 0);
+  --color-line: oklch(1 0 0 / 10%);
+  --color-ink: oklch(0.985 0 0);
+  --color-muted: oklch(0.708 0 0);
+  --color-primary: oklch(0.585 0.233 277.117);
+  --color-primary-hover: oklch(0.645 0.2 277.117);
+}
 
 /*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,

@@ -1,215 +1,205 @@
-import paymentLinks from "@utils/services/paymentLinks";
+import { BOOK_CALL_URL, GITHUB_URL } from "@components/site";
 import Link from "next/link";
 import { useState } from "react";
-import { CheckboxIcon, GroupIcon, UserIcon } from "./Icons";
+import { CheckboxIcon } from "./Icons";
 
-/**
- * Pricing Table section.
- * 
- * Section is in gray background, contains a table with two columns, for desktop and team pricing.
- * 
- * It has a footer with legal details (EUR contains a tooltip, terms-and-policies redirect to policy)
- */
+/*
+  The pricing page for v5 (K-260): the Desktop edition is free, and the Portal
+  edition has two tiers, Free up to 2 clusters and Premium beyond, priced by
+  clusters, never by users. Fleets past 25 clusters get volume licensing, a
+  band under Premium rather than a third column. Premium's features that are
+  not built yet are listed as coming, never as included. Dark like the rest
+  of the site (K-273).
+*/
+
+/** Premium: a base fee for up to 5 clusters, then a price per extra cluster, up to 25. */
+const PREMIUM_BASE = 6000
+const PREMIUM_BASE_CLUSTERS = 5
+const PREMIUM_PER_CLUSTER = 1000
+const PREMIUM_MAX_CLUSTERS = 25
+
+export const premiumPrice = (clusters: number) =>
+  PREMIUM_BASE + Math.max(0, clusters - PREMIUM_BASE_CLUSTERS) * PREMIUM_PER_CLUSTER
+
+const euros = (n: number) => `€${n.toLocaleString("en-US")}`
+
+const BUTTON_PRIMARY = "flex w-full items-center justify-center rounded-lg bg-primary hover:bg-primary-hover px-4 py-3 font-semibold text-white hover:text-white transition-colors"
+const BUTTON_SECONDARY = "flex w-full items-center justify-center rounded-lg border border-line bg-white/5 px-4 py-3 font-semibold text-ink hover:border-white/25 hover:text-ink transition-colors"
+
 export default function PricingTable() {
   return (
-    <>
-      <div id="pricing" className="bg-gray-200">
-        <div className="max-w-(--breakpoint-xl) mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="lg:text-center pb-20">
-            <h2 className="pt-10 text-3xl font-light sm:text-6xl sm:leading-tight">The right price for you</h2>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 text-center pb-10">
-            <PricingColumnIndividual />
-            <PricingColumnTeam />
-          </div>
-          <div className="text-center italic font-light text-gray-700 text-sm pb-10">Prices listed in <span aria-label="Euro" data-balloon-pos="up" className="border-b border-gray-500 border-dotted">EUR</span>. Taxes may apply. By using Kubernetic you agree to our <a rel="noreferrer" target="_blank" href="https://harbur.io/privacy" className="border-b border-gray-500 border-dotted">terms and policies</a>.</div>
+    <div id="pricing" className="scroll-mt-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-24 sm:pb-32">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-sm font-medium text-primary-hover">Pricing</p>
+          <h1 className="mt-2 text-3xl sm:text-5xl font-semibold leading-tight tracking-tight text-ink text-balance">
+            Free on your desktop. Priced by clusters for your team.
+          </h1>
+          <p className="mt-4 text-lg text-pretty">
+            Kubernetic is open source at its core. The Desktop edition is free for everyone. The Portal edition is free up to 2 clusters, and Premium beyond.
+          </p>
         </div>
-      </div >
-    </>
+
+        <Desktop />
+
+        <h2 className="mt-20 text-center text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Portal edition</h2>
+        <p className="mt-3 text-center text-pretty">Installed on a hub cluster and shared by your team. Never priced by users.</p>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <PortalFree />
+          <PortalPremium />
+        </div>
+        <Volume />
+
+        <Counting />
+
+        <p className="mt-16 text-center text-sm">
+          Prices listed in <span aria-label="Euro" data-balloon-pos="up" className="border-b border-white/30 border-dotted">EUR</span>, per year. Taxes may apply. By using Kubernetic you agree to our <a rel="noreferrer" target="_blank" href="https://harbur.io/privacy" className="text-muted hover:text-ink border-b border-white/30 border-dotted transition-colors">terms and policies</a>.
+        </p>
+      </div>
+    </div>
   )
 }
 
-/**
- * Pricing Column for Desktop License.
- */
-function PricingColumnIndividual() {
+/** The Desktop edition: one band across the page, free for everyone. */
+function Desktop() {
   return (
-    <div className="flex flex-col bg-white border-2 rounded-lg divide-y divide-gray-300">
-      <PricingHeader title="Kubernetic Desktop" subtitle="A license for your machine" icon={<UserIcon />} />
-      <div className="flex-1">
-        <h2 className="p-4 text-left font-bold">
-          <span className="text-md pl-2 font-bold">€ 60 / year</span>
-        </h2>
-        <ul className="p-4 pl-4 text-left font-bold">
-          <PricingListItem
-            title="The Desktop Client app"
-            subtitle="The best companion to extend your CLI tooling with a Desktop UI." />
-          <PricingListItem
-            title="One year of app updates"
-            subtitle="Stay up to date with new features and improvements." />
-          <PricingListItem
-            title="Multi-OS License"
-            subtitle="Use your personal license on multiple machines at the same time." />
-          <PricingListItem
-            title="Unlimited Namespaces"
-            subtitle="Split and manage your cluster(s) as you wish with multiple namespaces." />
-          <PricingListItem
-            title="Unlimited Clusters"
-            subtitle="Use Kubernetic to manage one, five or thousands of clusters." />
-          <PricingListItem
-            title="Helm integration"
-            subtitle="Use Kubernetic to manage helm charts and releases." />
+    <div className="mt-16 grid gap-8 rounded-xl border border-line bg-raised p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Desktop edition</h2>
+        <p className="mt-1 text-3xl font-semibold tracking-tight text-ink">Free <span className="text-lg font-medium text-muted">for everyone, companies included</span></p>
+        <ul className="mt-6 grid gap-x-8 sm:grid-cols-2">
+          <Feature title="Any number of clusters">Every kubeconfig context is a cluster.</Feature>
+          <Feature title="Your own credentials">It runs locally, with your kubeconfig.</Feature>
+          <Feature title="Every page, view and form">With Studio to make your own.</Feature>
+          <Feature title="Apache 2.0">Open source, no license key.</Feature>
         </ul>
       </div>
-      <div className="py-6 px-10">
-        <BuyDesktopButton />
+      <div className="md:w-56">
+        <Link href="/#download" className={BUTTON_PRIMARY}>Download</Link>
       </div>
     </div>
   )
 }
 
-/**
- * Pricing column for Team License.
- */
-function PricingColumnTeam() {
+function PortalFree() {
   return (
-    <div className="flex flex-col bg-white border-2 rounded-lg divide-y divide-gray-300">
-      <PricingHeader title="Kubernetic Team" subtitle="A subscription for the whole team" icon={<GroupIcon />} />
-      <div className="flex-1">
-        <h2 className="p-4 text-left font-bold">
-          <span className="text-3xl">€ 8 per user / monthly</span>
-        </h2>
-        <ul className="p-4 pl-4 text-left font-bold">
-          <PricingListItem
-            title="On-premise deployment"
-            subtitle="Kubernetic is deployed on-premise as web application." />
-          <PricingListItem
-            title="Single Sign On"
-            subtitle="Support of Single Sign On." />
-          <PricingListItem
-            title="Multiple Users"
-            subtitle="License seats can be assigned to users to grant access for sign-in." />
-          <PricingListItem
-            title="Unlimited Namespaces"
-            subtitle="Split and manage your cluster(s) as you wish with multiple namespaces." />
-          <PricingListItem
-            title="Unlimited Clusters"
-            subtitle="Use Kubernetic to manage one, five or thousands of clusters." />
-          <PricingListItem
-            title="Helm integration"
-            subtitle="Use Kubernetic to manage helm charts and releases." />
-          <PricingListItem
-            title="Operators integration"
-            subtitle="Install and manage day-2 operations of operators to your clusters." />
-          <PricingListItem
-            title="ArgoCD integration"
-            subtitle="Perform GitOps Continuous Delivery (CD) using ArgoCD applications." />
-          <PricingListItem
-            title="TektonCD integration"
-            subtitle="Continuously Build (CI) your apps using TektonCD Pipelines." />
-        </ul>
+    <Tier name="Free" price="€0" note="up to 2 clusters"
+      description="To run the hub for a small team, with one more cluster beside it."
+      action={<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_SECONDARY}>Get it on GitHub</a>}>
+      <ul>
+        <Feature title="Up to 2 clusters">The hub and one more.</Feature>
+        <Feature title="A self-hosted hub">Your people sign in and act as themselves, under your RBAC.</Feature>
+        <Feature title="Pages, Views, Forms and Studio">Profiles, Themes and every built-in page.</Feature>
+        <Feature title="Cluster status and metrics">The portal's own, for your Prometheus.</Feature>
+        <Feature title="Community support">On GitHub and Discord.</Feature>
+      </ul>
+    </Tier>
+  )
+}
+
+function PortalPremium() {
+  const [clusters, setClusters] = useState(PREMIUM_BASE_CLUSTERS)
+  return (
+    <Tier name="Premium" price={euros(PREMIUM_BASE)} note={`/ year, up to ${PREMIUM_BASE_CLUSTERS} clusters`} highlight
+      description={`Then ${euros(PREMIUM_PER_CLUSTER)} per extra cluster per year, up to ${PREMIUM_MAX_CLUSTERS}.`}
+      action={<a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer" className={BUTTON_PRIMARY}>Book a call</a>}>
+      <div className="mb-6 rounded-lg border border-line bg-ground/60 p-4">
+        <label htmlFor="clusters" className="flex items-baseline justify-between text-sm">
+          <span>Clusters</span>
+          <span className="font-semibold text-ink tabular-nums">{clusters} clusters: {euros(premiumPrice(clusters))} / year</span>
+        </label>
+        <input id="clusters" type="range" min={1} max={PREMIUM_MAX_CLUSTERS} value={clusters}
+          onChange={e => setClusters(Number(e.target.value))}
+          className="mt-3 w-full cursor-pointer accent-primary" />
       </div>
-      <div className="py-6 px-10">
-        <PricingButton to="/team/trial" title="Start a 30-day trial" />
+      <ul>
+        <Feature title="Everything in Free" />
+        <Feature title={`Up to ${PREMIUM_MAX_CLUSTERS} clusters`}>A license counts every cluster, the first 2 included.</Feature>
+        <Feature title="Email support">Next business day.</Feature>
+      </ul>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted">Coming to Premium</p>
+      <ul className="mt-3 space-y-2 text-sm">
+        <Coming>The AI assistant on the hub, as each user, every change approved</Coming>
+        <Coming>An in-cluster agent for private or unreachable clusters</Coming>
+        <Coming>AccessPolicies rendered into RBAC across clusters</Coming>
+        <Coming>Your own identity provider and groups</Coming>
+        <Coming>Audit log</Coming>
+      </ul>
+    </Tier>
+  )
+}
+
+/** Volume licensing: no third column, a band under Premium, with no number. */
+function Volume() {
+  return (
+    <div className="mt-6 flex flex-col gap-4 rounded-xl border border-line p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h3 className="text-lg font-semibold tracking-tight text-ink">More than {PREMIUM_MAX_CLUSTERS} clusters?</h3>
+        <p className="mt-1">Same features as Premium, with volume pricing, an SLA and custom terms.</p>
+      </div>
+      <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer"
+        className="shrink-0 rounded-lg border border-line bg-white/5 px-5 py-3 font-semibold text-ink hover:border-white/25 hover:text-ink transition-colors">
+        Contact us
+      </a>
+    </div>
+  )
+}
+
+/** What counts as a cluster, and what happens at the limit. */
+function Counting() {
+  const rules = [
+    { title: "What counts", text: "A cluster counts once it is registered with the hub, dev and staging included, and the hub itself. One deleted within 24 hours of registering doesn't count at renewal. Each hub has its own 2 free clusters." },
+    { title: "Never by surprise", text: "The hub shows how many clusters you have against your limit before you reach it. A license may go 10% over for up to 30 days, settled at renewal." },
+    { title: "Checked offline", text: "The license key is verified in your cluster, never by calling us. Clusters already registered keep working if it lapses: nothing is cut off." },
+  ]
+  return (
+    <div className="mt-20">
+      <h2 className="text-center text-2xl sm:text-3xl font-semibold tracking-tight text-ink">How clusters are counted</h2>
+      <div className="mt-10 grid gap-6 md:grid-cols-3">
+        {rules.map(r => (
+          <div key={r.title} className="rounded-xl border border-line bg-panel/60 p-6">
+            <h3 className="text-lg font-semibold tracking-tight text-ink">{r.title}</h3>
+            <p className="mt-2 text-sm">{r.text}</p>
+          </div>
+        ))}
       </div>
     </div>
   )
 }
 
-/**
- * Header on a Pricing table column.
- * 
- * @param title The main text.
- * @param subtitle A subtitle description.
- * @param icon An descriptive icon to the right side.
- */
-type PricingHeaderProps = { title: string, subtitle: string, icon: any }
-function PricingHeader({ title, subtitle, icon }: PricingHeaderProps) {
+type TierProps = {
+  name: string, price: string, note: string, description: string,
+  action: React.ReactNode, highlight?: boolean, children: React.ReactNode,
+}
+function Tier({ name, price, note, description, action, highlight, children }: TierProps) {
   return (
-    <div className="flex relative">
-      <div className="w-10/12 text-left px-5 py-10">
-        <h3 className="mt-2 text-xl font-bold sm:leading-tight">{title}</h3>
-        <h3 className="text-lg font-extralight sm:leading-tight">{subtitle}</h3>
+    <div className={`flex flex-col rounded-xl border bg-raised ${highlight ? "border-primary/50" : "border-line"}`}>
+      <div className="p-6 sm:p-8 border-b border-line">
+        <h3 className="text-xl font-semibold tracking-tight text-ink">{name}</h3>
+        <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">{price} <span className="text-base font-medium text-muted">{note}</span></p>
+        <p className="mt-3 text-sm text-pretty">{description}</p>
       </div>
-      <div className="grid w-2/12 text-blue-500 p-4 content-center">
-        {icon}
-      </div>
+      <div className="flex-1 p-6 sm:p-8">{children}</div>
+      <div className="p-6 sm:p-8 pt-0 sm:pt-0">{action}</div>
     </div>
   )
 }
 
-/**
- * List item on a Pricing table column.
- *
- * @param title The main text.
- * @param subtitle A subtitle description.
- */
-type PricingListItemProps = { title: string, subtitle: string }
-function PricingListItem({ title, subtitle }: PricingListItemProps) {
+type FeatureProps = { title: string, children?: React.ReactNode }
+function Feature({ title, children }: FeatureProps) {
   return (
-    <li className="pb-3 pl-8 relative">
-      <CheckboxIcon /> {title}<br />
-      <span className="font-extralight">{subtitle}</span>
+    <li className="pb-4 pl-8 relative">
+      <CheckboxIcon /> <span className="font-medium text-ink">{title}</span>
+      {children && <><br /><span className="text-sm">{children}</span></>}
     </li>
   )
 }
 
-/**
- * Pricing button on a Pricing table column.
- * 
- * Button is stretched to fit screen.
- * 
- * TODO: analytics label and to link.
- * 
- * @param title The main text.
- */
-type PricingButtonProps = { to: string, title: string }
-function PricingButton({ to, title }: PricingButtonProps) {
+function Coming({ children }: { children: React.ReactNode }) {
   return (
-    <Link href={to} className="btn btn-blue btn-popup inline-flex rounded-sm py-3 w-full">
-      <span>{title}</span>
-    </Link>
-  )
-}
-
-/**
- * Buy button for the Desktop license.
- *
- * It goes straight to Stripe, through the product's Payment Link. There is no
- * form in front of it and no round trip to our server: quantity, name, billing
- * address, VAT id and the tax that follows from them are all collected on
- * Stripe's own page, which means one fewer step to abandon and one fewer place
- * for our idea of the buyer to disagree with Stripe's.
- *
- * The click is reported to Plausible before the redirect, and the button stays
- * disabled while the page hands over.
- */
-function BuyDesktopButton() {
-  const [clicked, setClicked] = useState(false)
-  const [error, setError] = useState("")
-
-  function buy() {
-    setClicked(true)
-    setError("")
-    try {
-      paymentLinks.startCheckout("desktop")
-    } catch (e: any) {
-      setError(e?.message ?? "Something went wrong, please try again.")
-      setClicked(false)
-    }
-  }
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={buy}
-        disabled={clicked}
-        className="btn btn-blue btn-popup inline-flex rounded-sm py-3 w-full disabled:opacity-60"
-      >
-        <span>{clicked ? "Redirecting to checkout..." : "Buy Desktop License"}</span>
-      </button>
-      {error && <p className="pt-2 text-sm text-red-600 italic">{error}</p>}
-    </>
+    <li className="flex gap-3">
+      <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary-hover" />
+      <span>{children}</span>
+    </li>
   )
 }

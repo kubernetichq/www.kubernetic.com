@@ -61,14 +61,18 @@ allowed, and after completion a redirect to
 
 ## Downloads
 
-The installers are served straight from S3, so Plausible only sees them through
-the `Download` event the download buttons fire, with the platform as `os`
-(`mac`, `windows`, `linux`) and the release as `version`. `Download` has to
-exist as a goal on the kubernetic.com site in Plausible to show up on its
-dashboard.
+The Desktop edition's installers are the files attached to its GitHub Release
+in [kubernetichq/kubernetic](https://github.com/kubernetichq/kubernetic/releases)
+(`make release` there): the macOS `.dmg`, the Windows `.exe` and the two Linux
+binaries. They are served by GitHub, so Plausible only sees them through the
+`Download` event the download buttons fire, with the platform as `os` (`mac`,
+`windows`, `linux`), the CPU as `arch` for Linux (`amd64`, `arm64`) and the
+release as `version`. `Download` has to exist as a goal on the kubernetic.com
+site in Plausible to show up on its dashboard.
 
-A new release is one change: `VERSION` in `components/CTAButton.tsx` names the
-installers and tags the event.
+A new release is one change: `DESKTOP_VERSION` in `components/downloads.ts`
+names the release's tag and files, and tags the event. Both the landing page
+and the preview page take their links from there.
 
 ## Country
 
@@ -101,6 +105,7 @@ content/      Blog posts as Markdown, rendered by pages/blog/[slug].tsx
 lib/          Markdown loading and rendering helpers
 pages/        Routes (Pages Router)
 public/       Static assets
+scripts/      The landing page's screenshot script
 styles/       Global CSS and Tailwind entry points
 types/        Shared TypeScript types
 utils/        Service clients (kubernetic-admin, Stripe) and helpers
@@ -126,8 +131,36 @@ bun run build
 bunx wrangler dev   # http://localhost:8787
 ```
 
+## Look
+
+The site is dark, in the app's own style: the same Geist font, the same three
+neutral surfaces, hairline borders and indigo accent as Kubernetic's dark mode,
+as Tailwind colors (`ground`, `raised`, `panel`, `line`, `ink`, `muted`,
+`primary`) in `styles/index.css`.
+
+The logo is the K-245 mark: `public/brand/kubernetic-mark-{white,black}.svg`,
+white on the dark site, with the name in Geist Semibold (`components/Logo.tsx`).
+`public/favicon.svg` follows the browser's theme; `favicon.ico`, `logo192.png`,
+`logo512.png` and `apple-touch-icon.png` are the app icon.
+
+## Links
+
+Where the site sends people (the GitHub repo, the Discord, the booking page)
+lives in `components/site.ts`. `DISCORD_URL` is empty until the Discord exists,
+and every Discord link is hidden while it is. The site doesn't link to
+docs.kubernetic.com until the docs cover v5.
+
 ## Assets
 
-GIFs are created in 1500x840.
+The landing page's screenshots (`public/images/v5`) are the v5 app itself, from
+the demo build in `node_modules`. After bumping `@kubernetichq/kubernetic-demo`,
+retake them with:
+
+```shell
+./scripts/screenshots.sh   # needs Chrome, python3 and cwebp
+```
+
+The Open Graph image, `public/images/og-image.jpg`, is the Overview screenshot
+cropped to 1200x630.
 
 

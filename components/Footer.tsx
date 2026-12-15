@@ -1,16 +1,63 @@
+import Link from "next/link"
 import React from "react"
-import { HeartIcon } from "./Icons"
+import Logo from "./Logo"
+import { DISCORD_URL, GITHUB_URL } from "./site"
+
+type FooterLink = { to: string, title: string }
+
+const COLUMNS: { title: string, links: FooterLink[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { to: "/#download", title: "Download" },
+      { to: "/#demo", title: "Live demo" },
+      { to: "/pricing", title: "Pricing" },
+    ],
+  },
+  {
+    title: "Community",
+    links: [
+      { to: GITHUB_URL, title: "GitHub" },
+      ...(DISCORD_URL ? [{ to: DISCORD_URL, title: "Discord" }] : []),
+      { to: "/blog", title: "Blog" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { to: "https://harbur.io", title: "Harbur" },
+      { to: "https://harbur.io/privacy", title: "Privacy Policy" },
+    ],
+  },
+]
 
 export default function Footer() {
   return (
-    <div className="flex flex-col border-t border-gray-300 border-dashed p-8 pb-6 md:pb-10 gap-4">
-      <div className="text-center italic text-xs text-gray-700">
-        <div className="inline-flex">©&nbsp;<a rel="noreferrer" target="_blank" className="dotted" href="https://harbur.io">Harbur Cloud Solutions</a>, 2026. Made with <HeartIcon />
+    <footer className="bg-ground border-t border-line text-muted">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="space-y-3">
+          <Logo />
+          <p className="text-sm max-w-xs">The Kubernetes-native developer portal, for your desktop or your whole team.</p>
         </div>
+        {COLUMNS.map(c => (
+          <div key={c.title}>
+            <h2 className="text-sm leading-6 font-semibold text-ink">{c.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {c.links.map(l => (
+                <li key={l.to}>
+                  <Link href={l.to} className="text-sm text-muted hover:text-ink transition-colors"
+                    {...(l.to.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+                    {l.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="text-center italic text-xs text-gray-700">
-        <a rel="noreferrer" target="_blank" className="border-b border-gray-500 border-dotted" href="https://harbur.io/privacy">Privacy Policy</a>
+      <div className="border-t border-line">
+        <p className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-xs">© Harbur Cloud Solutions, 2026.</p>
       </div>
-    </div>
+    </footer>
   )
 }

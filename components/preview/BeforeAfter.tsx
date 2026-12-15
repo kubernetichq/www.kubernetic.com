@@ -123,7 +123,7 @@ function After() {
       })}
       <Clusters dim />
       <rect x={k.x - k.w / 2} y={k.y - k.h / 2} width={k.w} height={k.h} rx={18} fill="#1e293b" stroke="#22c55e" strokeWidth={1.5} />
-      <image href="/images/kubernetic-app.png" x={k.x - 26} y={k.y - 34} width={52} height={52} />
+      <image href="/logo192.png" x={k.x - 26} y={k.y - 34} width={52} height={52} />
       <text x={k.x} y={k.y + 33} textAnchor="middle" fill="#f8fafc" fontSize={11.5} fontWeight={600}>Kubernetic</text>
       <You />
     </svg>

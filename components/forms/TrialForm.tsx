@@ -24,6 +24,10 @@ const schema = yup.object().shape({
   timestamp: yup.string().required(),
 }).required();
 
+/* The form's card and its section titles on the dark site (K-273). */
+const CARD = "rounded-xl border border-line bg-raised p-6 sm:p-10 text-left shadow-2xl"
+const SECTION = "pt-8 text-xs font-semibold uppercase tracking-wider text-muted"
+
 export default function TrialForm() {
   const [mounted, setMounted] = useState(false);
   const { register, watch, handleSubmit, formState: { errors } } = useForm<Trial>({
@@ -54,40 +58,31 @@ export default function TrialForm() {
   }
 
   if (!mounted) {
-    return <div className="p-10 text-left border shadow-xl rounded-lg border-blue-500">Loading...</div>;
+    return <div className={CARD}>Loading...</div>;
   }
 
   return (
-    <div className="p-10 text-left border shadow-xl rounded-lg border-blue-500">
-      <h3>Get Started with Kubernetic Team in minutes</h3>
+    <div className={CARD}>
+      <h1 className="text-2xl sm:text-3xl font-semibold leading-tight tracking-tight text-ink text-balance">Get Started with Kubernetic Team in minutes</h1>
 
-      <p className="pt-5 pb-5 font-extralight">After signing up, we will send you a trial license which will be active for 30 days with seats for 10 users. Once you get your license you can follow the installation process in <Link href="https://docs.kubernetic.com/installation/team">our guide</Link>.</p>
+      <p className="mt-4 text-pretty">After signing up, we will send you a trial license which will be active for 30 days with seats for 10 users.</p>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <h6 className="pt-4 pb-2 underline">Trial Details</h6>
+        <h2 className={SECTION}>Trial Details</h2>
         <InputField2 errors={errors} register={register} name="name" label="Your Name" required />
         <InputField2 errors={errors} register={register} name="email" label="Company Email" required />
         <InputField2 errors={errors} register={register} name="jobTitle" label="Job Title" required />
-        <h6 className="pt-4 pb-2 underline">Organization</h6>
+        <h2 className={SECTION}>Organization</h2>
         <SelectField2 errors={errors} register={register} name="country" label="Country" required>
           <CountryOptions />
         </SelectField2>
-        <div className="inline-block relative w-full required field">
-          <label>Expected Users</label>
-          <div className="relative">
-            <select className="block appearance-none w-full bg-white border hover:border-gray-500 px-4 py-2 pr-8 rounded-sm leading-tight focus:outline-hidden focus:border focus:border-blue-400" {...register("expectedUsers")}>
-              <option value="1">1</option>
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="20">20</option>
-              <option value="50">50</option>
-              <option value="100+">100+</option>
-            </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2">
-              <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
-            </div>
-          </div>
-
-        </div>
+        <SelectField2 errors={errors} register={register} name="expectedUsers" label="Expected Users" required>
+          <option value="1">1</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100+">100+</option>
+        </SelectField2>
 
         <InputField2 errors={errors} register={register} name="phone" label="Phone" />
 
@@ -96,11 +91,11 @@ export default function TrialForm() {
         </CheckboxField2>
 
         <CheckboxField2 register={register} name="terms">
-          I agree to the Harbur <Link href="https://harbur.io/privacy/index.html" rel="noopener" target="_blank" className="border-b border-gray-500 border-dotted">Terms of Use & Privacy Policy</Link>.
+          I agree to the Harbur <Link href="https://harbur.io/privacy/index.html" rel="noopener" target="_blank" className="text-ink border-b border-white/30 border-dotted">Terms of Use & Privacy Policy</Link>.
         </CheckboxField2>
 
         <input type="hidden" name="form-name" value="enterprise-trial" />
-        <button className={`btn btn-green btn-popup mt-6 inline-flex rounded-sm py-3 w-full ${!terms ? "opacity-50" : ""}`} type="submit" disabled={!terms}>Create Trial</button>
+        <button className="mt-8 flex w-full items-center justify-center rounded-lg bg-primary hover:bg-primary-hover px-4 py-3 font-semibold text-white transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary" type="submit" disabled={!terms}>Create Trial</button>
       </form>
     </div>
   )

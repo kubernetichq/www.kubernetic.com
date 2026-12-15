@@ -1,29 +1,31 @@
+import Footer from "@components/Footer";
+import { HeaderSolid } from "@components/Header";
 import Layout from "@components/layouts/Layout";
-import Post from "types/post";
 import PostsList from "@components/posts/PostsList";
 import { getAllPosts } from "lib/api";
-import { HeaderSolid } from "@components/Header";
-import Footer from "@components/Footer";
+import Post from "types/post";
 
 interface Props {
   posts: Post[];
 }
 
+/* The blog's index, dark like the landing page (K-273). */
 const Index = ({ posts }: Props) => (
   <Layout title="Blog">
-    <HeaderSolid />
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 xl:max-w-5xl xl:px-0 divide-y divide-gray-200">
-      <div className="pt-8 pb-8 space-y-2 md:space-y-5">
-        <h1 className="text-xl leading-9 font-semibold text-gray-900 tracking-tight sm:text-2xl sm:leading-10 md:text-3xl md:leading-14">
-          Blog Posts
+    <div className="min-h-screen bg-ground text-muted antialiased">
+      <HeaderSolid />
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-24 sm:pb-32">
+        <p className="text-sm font-medium text-primary-hover">Blog</p>
+        <h1 className="mt-2 text-3xl sm:text-4xl font-semibold leading-tight tracking-tight text-ink text-balance">
+          News and guides from Kubernetic
         </h1>
-        <p className="text-lg leading-7 text-gray-500">
-          Stay in contact with all the latest news about Kubernetic.
+        <p className="mt-4 text-lg text-pretty">
+          Releases, tutorials and how Kubernetic works.
         </p>
-      </div>
-      <PostsList posts={posts} />
+        <PostsList posts={posts} />
+      </main>
+      <Footer />
     </div>
-    <Footer />
   </Layout>
 );
 

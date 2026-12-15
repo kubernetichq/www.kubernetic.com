@@ -18,7 +18,7 @@ export default function CheckboxField2({
   children,
 }: CheckboxFieldProps) {
   return (
-    <label className="block pt-4">
+    <label className="flex items-start gap-3 pt-4 cursor-pointer">
       <input
         {...register(name)}
         disabled={readOnly}
@@ -26,8 +26,9 @@ export default function CheckboxField2({
         name={name}
         type="checkbox"
         placeholder={placeholder}
+        className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary"
       />
-      <span className="pl-3 italic text-sm select-none">{children}</span>
+      <span className="text-sm text-muted select-none">{children}</span>
     </label>
   );
 }

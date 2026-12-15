@@ -1,7 +1,10 @@
+import { CHECKSUMS_URL, DESKTOP_VERSION, MAC, RELEASE_URL, WINDOWS } from "@components/downloads"
 import { AppleIcon, WinIcon } from "@components/Icons"
 import Layout from "@components/layouts/Layout"
+import Logo from "@components/Logo"
 import BeforeAfter from "@components/preview/BeforeAfter"
 import PortalDemo, { type Stop } from "@components/preview/PortalDemo"
+import { BOOK_CALL_URL } from "@components/site"
 import { PREVIEW_EVENT, trackEvent } from "@utils/analytics/plausible"
 import { useEffect, useState } from "react"
 
@@ -13,25 +16,19 @@ import { useEffect, useState } from "react"
  * robots.txt, which would advertise it.
  */
 
-// The booking page: opened in a new tab, so the click is reported and the demo stays open.
-const BOOK_CALL_URL = "https://cal.com/dimitris-kapanidis-exiddk/kubernetic-5-demo"
-
-// The Desktop edition v5 installers, at an unlisted path on
-// downloads.kubernetic.com. The path is set in CI (the repository secret
-// PREVIEW_DOWNLOADS_URL), never here: this repo is public, and the links are
-// for whoever is sent this page. Without it, the page offers no downloads.
-const DOWNLOADS_URL = process.env.NEXT_PUBLIC_PREVIEW_DOWNLOADS_URL
-const DESKTOP_VERSION = "5.0.9"
+// The Desktop edition's installers: the same public release the landing page offers.
 const DOWNLOADS = [
-  { os: "mac", label: "Download for macOS", file: `Kubernetic-${DESKTOP_VERSION}.dmg`, icon: <AppleIcon /> },
-  { os: "windows", label: "Download for Windows", file: `Kubernetic-${DESKTOP_VERSION}-windows-amd64.exe`, icon: <WinIcon /> },
+  { installer: MAC, icon: <AppleIcon /> },
+  { installer: WINDOWS, icon: <WinIcon /> },
 ]
 
 const STOPS: Stop[] = [
   { label: "A Page", hint: "Argo CD, as your team sees it", path: "/p/argocd" },
   { label: "A Form", hint: "Deploy a web service", path: "/create/web-service" },
   { label: "Topology", hint: "Everything in a namespace", path: "/r/prod-eu-west-1/core/v1/namespaces/_/payments?tab=topology" },
-  { label: "Studio", hint: "Build a page without code", path: "/studio/home" },
+  // The Metrics tab's id is `view:metrics`: `?tab=metrics` opens the Overview.
+  { label: "Metrics", hint: "A Deployment's CPU, memory and network", path: "/r/prod-eu-west-1/apps/v1/deployments/payments/payments-api?tab=view:metrics" },
+  { label: "Studio", hint: "Edit a page visually", path: "/studio/home" },
 ]
 
 const FEATURES = [
@@ -75,10 +72,7 @@ export default function Preview() {
     <Layout title="Kubernetic preview" description="A preview of Kubernetic." noindex>
       <div className="min-h-screen bg-slate-950 text-slate-300">
         <header className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2 text-white font-semibold">
-            <img src="/images/kubernetic-app.png" alt="" className="h-8 w-8 rounded-lg" />
-            Kubernetic
-          </a>
+          <Logo />
           <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer" onClick={() => track("book-call")}
             className="rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-semibold px-4 py-2">
             Book a call
@@ -104,7 +98,8 @@ export default function Preview() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+        {/* Wider than the text, so that beside its stops the app still has the room its layout wants. */}
+        <section className="max-w-[96rem] mx-auto px-4 sm:px-6 pb-20">
           <PortalDemo stops={STOPS} onStop={(stop) => track(stop.label)} />
           <p className="mt-3 text-sm text-slate-500 text-center">Click inside the demo to use it. Click outside to scroll the page again.</p>
         </section>
@@ -167,26 +162,24 @@ export default function Preview() {
           <p className="mt-10 text-sm text-slate-500">
             Prefer to start on your own? The Desktop edition is free and runs the same app on your laptop.
           </p>
-          {DOWNLOADS_URL && (
-            <div id="download" className="mt-6">
-              <div className="flex flex-wrap justify-center gap-3">
-                {DOWNLOADS.map((d) => (
-                  <a key={d.os} href={`${DOWNLOADS_URL}/${d.file}`} onClick={() => track(`download-${d.os}`)}
-                    className="inline-flex items-center rounded-lg border border-white/20 hover:border-white/40 text-white font-semibold px-5 py-3">
-                    {d.icon}
-                    {d.label}
-                  </a>
-                ))}
-              </div>
-              <p className="mt-4 text-xs text-slate-500">
-                Version {DESKTOP_VERSION}. On a Mac it replaces Kubernetic 4.x. Windows may say it protected your PC: choose
-                More info, then Run anyway.{" "}
-                <a href={`${DOWNLOADS_URL}/Kubernetic-${DESKTOP_VERSION}-checksums.txt`} className="underline hover:text-slate-300">
-                  SHA-256 checksums
+          <div id="download" className="mt-6">
+            <div className="flex flex-wrap justify-center gap-3">
+              {DOWNLOADS.map(({ installer, icon }) => (
+                <a key={installer.os} href={installer.url} onClick={() => track(`download-${installer.os}`)}
+                  className="inline-flex items-center rounded-lg border border-white/20 hover:border-white/40 text-white font-semibold px-5 py-3">
+                  {icon}
+                  {installer.label}
                 </a>
-              </p>
+              ))}
             </div>
-          )}
+            <p className="mt-4 text-xs text-slate-500">
+              Version {DESKTOP_VERSION}. On a Mac it replaces Kubernetic 4.x. For Linux, see the{" "}
+              <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">release</a>.{" "}
+              <a href={CHECKSUMS_URL} className="underline hover:text-slate-300">
+                SHA-256 checksums
+              </a>
+            </p>
+          </div>
         </section>
       </div>
     </Layout>

@@ -1,4 +1,5 @@
 import React from "react";
+import { DESCRIPTION, ERROR, INFO, LABEL, REQUIRED, CONTROL, controlBorder } from "./fieldStyles";
 import { DeepMap, FieldError, UseFormRegister } from "react-hook-form";
 
 export interface InputFieldProps {
@@ -27,12 +28,12 @@ export default function InputField2({
 }: InputFieldProps) {
   return (
     <>
-      <label htmlFor={name} className="pt-2 block text-sm font-medium text-gray-700">
+      <label htmlFor={name} className={LABEL}>
         {label}
         &nbsp;
-        {required && <span className="text-red-500">*</span>}
+        {required && <span className={REQUIRED}>*</span>}
         &nbsp;
-        {info && <span data-balloon-length="large" aria-label={info} data-balloon-pos="up" className="bg-gray-200 rounded-sm text-gray-700"> ?&nbsp;</span>}
+        {info && <span data-balloon-length="large" aria-label={info} data-balloon-pos="up" className={INFO}> ?&nbsp;</span>}
       </label>
       <input
         {...register(name)}
@@ -40,10 +41,11 @@ export default function InputField2({
         required={required}
         name={name}
         placeholder={placeholder}
-        className={`w-full mt-1 border h-10 rounded-md px-2 py-1 text-sm ${errors[name]? "border-red-500":""}`}
+        id={name}
+        className={`${CONTROL} ${controlBorder(!!errors[name])}`}
       />
-      {errors[name] && <p className="pt-1 text-sm text-gray-600 italic">{errors[name].message}</p>}
-      <p className="mb-1 text-xs text-gray-500">{description}</p>
+      {errors[name] && <p className={ERROR}>{errors[name].message}</p>}
+      {description && <p className={`mt-1 ${DESCRIPTION}`}>{description}</p>}
     </>
   );
 }
