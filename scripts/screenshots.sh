@@ -10,7 +10,8 @@ CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 OUT="public/images/v5"
 PORT="${PORT:-8931}"
 WORK=$(mktemp -d)
-trap 'kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null; rm -rf "$WORK"' EXIT
+# Stop the server and clean up, keeping the script's own exit status (not the killed server's).
+trap 'st=$?; kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null; rm -rf "$WORK"; exit $st' EXIT
 
 # A page that mounts the demo full-window at ?path=…
 cp node_modules/@kubernetichq/kubernetic-demo/dist/index.js "$WORK/demo.js"

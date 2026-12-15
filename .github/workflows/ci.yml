@@ -22,11 +22,6 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Static export into out/, plus sitemap.xml and robots.txt.
       - run: bun run build
-        env:
-          # The preview page's unlisted download links: a secret, which the
-          # logs mask, never committed nor a variable: this repo and its
-          # Actions logs are public.
-          NEXT_PUBLIC_PREVIEW_DOWNLOADS_URL: ${{ secrets.PREVIEW_DOWNLOADS_URL }}
       - uses: actions/upload-artifact@v7
         with:
           name: site

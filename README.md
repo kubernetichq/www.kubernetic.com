@@ -61,14 +61,18 @@ allowed, and after completion a redirect to
 
 ## Downloads
 
-The installers are served straight from S3, so Plausible only sees them through
-the `Download` event the download buttons fire, with the platform as `os`
-(`mac`, `windows`, `linux`) and the release as `version`. `Download` has to
-exist as a goal on the kubernetic.com site in Plausible to show up on its
-dashboard.
+The Desktop edition's installers are the files attached to its GitHub Release
+in [kubernetichq/kubernetic](https://github.com/kubernetichq/kubernetic/releases)
+(`make release` there): the macOS `.dmg`, the Windows `.exe` and the two Linux
+binaries. They are served by GitHub, so Plausible only sees them through the
+`Download` event the download buttons fire, with the platform as `os` (`mac`,
+`windows`, `linux`), the CPU as `arch` for Linux (`amd64`, `arm64`) and the
+release as `version`. `Download` has to exist as a goal on the kubernetic.com
+site in Plausible to show up on its dashboard.
 
-A new release is one change: `VERSION` in `components/CTAButton.tsx` names the
-installers and tags the event.
+A new release is one change: `DESKTOP_VERSION` in `components/downloads.ts`
+names the release's tag and files, and tags the event. Both the landing page
+and the preview page take their links from there.
 
 ## Country
 
