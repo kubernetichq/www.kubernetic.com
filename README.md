@@ -149,7 +149,7 @@ docs.kubernetic.com until the docs cover v5.
 ## Assets
 
 The landing page's screenshots (`public/images/v5`) are the v5 app itself, from
-the demo build in `node_modules`. After bumping `@harbur/kubernetic-portal-demo`,
+the demo build in `node_modules`. After bumping `@kubernetichq/kubernetic-demo`,
 retake them with:
 
 ```shell

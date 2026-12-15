@@ -6,11 +6,7 @@ on:
   pull_request:
 
 # The Portal demo package comes from GitHub Packages (.npmrc), which needs a
-# token even to read: the job's own, with the package granting this repo access.
-# Until the portal joins this repo in kubernetichq (K-255), the package is still
-# harbur's, which a kubernetichq job token can't read: DEMO_PACKAGE_TOKEN, a
-# temporary read:packages token, bridges the gap. Remove the secret and the
-# fallback once the dependency is @kubernetichq/kubernetic-demo.
+# token even to read a public package: the job's own.
 permissions:
   contents: read
   packages: read
@@ -23,7 +19,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.DEMO_PACKAGE_TOKEN || secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       # Static export into out/, plus sitemap.xml and robots.txt.
       - run: bun run build
         env:
@@ -48,7 +44,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.DEMO_PACKAGE_TOKEN || secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v8
         with:
           name: site

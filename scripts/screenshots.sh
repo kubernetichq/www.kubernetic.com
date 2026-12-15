@@ -1,7 +1,7 @@
 #!/bin/sh
 # Retakes the landing page's screenshots (public/images/v5) from the demo build
 # installed in node_modules: the app on its fake backend, dark, 1440x900 at 2x,
-# saved as 2400px WebP. Run it after bumping @harbur/kubernetic-portal-demo.
+# saved as 2400px WebP. Run it after bumping @kubernetichq/kubernetic-demo.
 #
 # Needs Google Chrome, python3 and cwebp (brew install webp).
 set -eu
@@ -13,7 +13,7 @@ WORK=$(mktemp -d)
 trap 'kill $SERVER 2>/dev/null; wait $SERVER 2>/dev/null; rm -rf "$WORK"' EXIT
 
 # A page that mounts the demo full-window at ?path=…
-cp node_modules/@harbur/kubernetic-portal-demo/dist/index.js "$WORK/demo.js"
+cp node_modules/@kubernetichq/kubernetic-demo/dist/index.js "$WORK/demo.js"
 cat > "$WORK/index.html" <<'EOF'
 <!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000}#box{height:100vh}</style></head>
 <body><div id="box"></div><script type="module">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import type { Demo } from "@harbur/kubernetic-portal-demo"
+import type { Demo } from "@kubernetichq/kubernetic-demo"
 
 /** A tour stop: a button above the demo that opens one screen in it. */
 export type Stop = { label: string, hint: string, path: string, user?: string, press?: string }
@@ -34,7 +34,7 @@ export default function PortalDemo({ stops, onStop, theme, lazy }: PortalDemoPro
   useEffect(() => {
     if (!near) return
     let cancelled = false
-    import("@harbur/kubernetic-portal-demo").then(({ mount }) => {
+    import("@kubernetichq/kubernetic-demo").then(({ mount }) => {
       if (!cancelled && box.current) demo.current = mount(box.current, { path: "/p/home", theme })
     })
     return () => {

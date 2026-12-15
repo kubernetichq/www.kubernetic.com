@@ -12,7 +12,7 @@ import React, { useEffect } from "react";
 
 /*
   The landing page, dark like the app (K-273). Every picture is the v5 app
-  itself, from the demo build (@harbur/kubernetic-portal-demo, dark, 1440x900
+  itself, from the demo build (@kubernetichq/kubernetic-demo, dark, 1440x900
   at 2x, saved as WebP in public/images/v5). Nothing here sells: the pricing
   page does, and there is no link to the docs until they cover v5.
 */
