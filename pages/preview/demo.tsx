@@ -26,6 +26,8 @@ const STOPS: Stop[] = [
   { label: "A Page", hint: "Argo CD, as your team sees it", path: "/p/argocd" },
   { label: "A Form", hint: "Deploy a web service", path: "/create/web-service" },
   { label: "Topology", hint: "Everything in a namespace", path: "/r/prod-eu-west-1/core/v1/namespaces/_/payments?tab=topology" },
+  // The Metrics tab's id is `view:metrics`: `?tab=metrics` opens the Overview.
+  { label: "Metrics", hint: "A Deployment's CPU, memory and network", path: "/r/prod-eu-west-1/apps/v1/deployments/payments/payments-api?tab=view:metrics" },
   { label: "Studio", hint: "Edit a page visually", path: "/studio/home" },
 ]
 
@@ -96,7 +98,8 @@ export default function Preview() {
           </div>
         </section>
 
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+        {/* Wider than the text, so that beside its stops the app still has the room its layout wants. */}
+        <section className="max-w-[96rem] mx-auto px-4 sm:px-6 pb-20">
           <PortalDemo stops={STOPS} onStop={(stop) => track(stop.label)} />
           <p className="mt-3 text-sm text-slate-500 text-center">Click inside the demo to use it. Click outside to scroll the page again.</p>
         </section>

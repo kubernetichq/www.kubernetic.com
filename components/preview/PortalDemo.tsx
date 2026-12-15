@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { Demo } from "@kubernetichq/kubernetic-demo"
 
-/** A tour stop: a button above the demo that opens one screen in it. */
+/** A tour stop: a button beside the demo that opens one screen in it. */
 export type Stop = { label: string, hint: string, path: string, user?: string, press?: string }
 
 type PortalDemoProps = {
@@ -50,12 +50,14 @@ export default function PortalDemo({ stops, onStop, theme, lazy }: PortalDemoPro
     onStop?.(stop)
   }
 
+  // The stops are a column on the demo's left on a wide screen; on a narrow one, a row above it that
+  // scrolls sideways, edge to edge, so the demo keeps the whole width.
   return (
-    <div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+    <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-4">
+      <div className="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:flex-col lg:overflow-visible lg:p-0 lg:m-0">
         {stops.map((stop) => (
-          <button key={stop.path} onClick={() => open(stop)}
-            className={`text-left rounded-lg border px-4 py-3 transition-colors cursor-pointer ${current === stop.path
+          <button key={stop.path} onClick={() => open(stop)} aria-pressed={current === stop.path}
+            className={`shrink-0 w-52 lg:w-auto text-left rounded-lg border px-4 py-3 transition-colors cursor-pointer ${current === stop.path
               ? "border-white/40 bg-white/10"
               : "border-white/10 bg-white/5 hover:border-white/30"}`}>
             <div className="font-semibold text-white">{stop.label}</div>

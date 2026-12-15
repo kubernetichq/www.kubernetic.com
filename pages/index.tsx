@@ -21,6 +21,8 @@ const STOPS: Stop[] = [
   { label: "A Page", hint: "Argo CD, as your team sees it", path: "/p/argocd" },
   { label: "A Form", hint: "Deploy a web service", path: "/create/web-service" },
   { label: "Topology", hint: "Everything in a namespace", path: "/r/prod-eu-west-1/core/v1/namespaces/_/payments?tab=topology" },
+  // The Metrics tab's id is `view:metrics`: `?tab=metrics` opens the Overview.
+  { label: "Metrics", hint: "A Deployment's CPU, memory and network", path: "/r/prod-eu-west-1/apps/v1/deployments/payments/payments-api?tab=view:metrics" },
   { label: "Studio", hint: "Edit a page visually", path: "/studio/home" },
 ]
 
@@ -118,10 +120,14 @@ function Hero() {
           </a>
         </div>
         <p className="mt-4 text-sm">The Desktop edition is free, and runs with your own kubeconfig.</p>
-        {/*
-          The live demo is the hero's picture: it opens on the Overview, so a
-          screenshot of it above would show the same screen twice.
-        */}
+      </div>
+      {/*
+        The live demo is the hero's picture: it opens on the Overview, so a
+        screenshot of it above would show the same screen twice. It is wider
+        than the text, so that beside its stops the app still has the room
+        its own layout wants.
+      */}
+      <div className="relative max-w-[96rem] mx-auto px-4 sm:px-6">
         <div id="demo" className="mt-16 sm:mt-20 pb-24 sm:pb-32 scroll-mt-20 text-left">
           <PortalDemo stops={STOPS} theme="dark" />
           <p className="mt-3 text-sm text-center">
