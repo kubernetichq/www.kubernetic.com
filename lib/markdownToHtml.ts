@@ -5,7 +5,7 @@ import emoji from 'remark-emoji'
 import markdown from 'remark-parse'
 import remark2rehype from 'remark-rehype'
 import { unified } from 'unified'
-var extractToc = require("remark-extract-toc");
+import extractToc from "remark-extract-toc";
 
 export default async function markdownToHtml(text: string) {
   const result = await unified()
@@ -23,13 +23,9 @@ export default async function markdownToHtml(text: string) {
   return result.toString()
 }
 
+// The titles of the top-level headings. remark-extract-toc 2 is a compiler:
+// the headings are the processed file's result, each with its children.
 export async function markdownToToc(text: string): Promise<string[]> {
-  var processor = await unified().use(markdown).use(extractToc);
-   
-  var node = processor.parse(text);
-  var tree:any = processor.runSync(node);
-  
-  const toc = tree.map((f:any) => f.value)
-  
-  return toc;
+  const file = unified().use(markdown).use(extractToc).processSync(text);
+  return (file.result as { value: string }[]).map((h) => h.value);
 }
