@@ -12,11 +12,11 @@ type Props = {
   backticks; images (mostly light v2–v4 screenshots) get the hairline
   border the landing page's screenshots have.
 */
-const PROSE = [
+export const PROSE = [
   "prose prose-neutral prose-invert max-w-none",
   "prose-headings:text-ink prose-headings:font-semibold prose-headings:tracking-tight",
   "prose-p:text-muted prose-li:text-muted prose-strong:text-ink",
-  "prose-a:text-primary-hover prose-a:no-underline hover:prose-a:underline",
+  "prose-a:text-primary-hover prose-a:no-underline prose-a:hover:underline",
   "prose-img:rounded-xl prose-img:border prose-img:border-line",
   "prose-pre:rounded-xl prose-pre:border prose-pre:border-line",
   "prose-hr:border-line prose-th:text-ink prose-blockquote:border-line",

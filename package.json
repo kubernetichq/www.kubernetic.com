@@ -7,7 +7,8 @@
     "postbuild": "next-sitemap",
     "lint": "next lint",
     "export": "next export",
-    "start": "next"
+    "start": "next",
+    "test": "bun test worker && tsc -p worker"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -61,6 +62,7 @@
     "yup": "^1.0.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^26.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",

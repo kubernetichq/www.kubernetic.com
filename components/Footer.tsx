@@ -12,6 +12,7 @@ const COLUMNS: { title: string, links: FooterLink[] }[] = [
       { to: "/#download", title: "Download" },
       { to: "/#demo", title: "Live demo" },
       { to: "/pricing", title: "Pricing" },
+      { to: "/changelog", title: "Changelog" },
     ],
   },
   {
