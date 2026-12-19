@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
 
 @plugin '@tailwindcss/typography';
 
@@ -9,7 +8,7 @@
   same values so a screenshot sits on the page as the app sits on the desktop.
 */
 @theme {
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-ground: oklch(0.16 0 0);
   --color-raised: oklch(0.1975 0 0);
   --color-panel: oklch(0.235 0 0);
