@@ -12,6 +12,9 @@ import { unified } from "unified"
 
 export const REPO_URL = "https://github.com/kubernetichq/kubernetic"
 
+/** The changelog attached to the latest release: a prerelease is never "latest". */
+export const CHANGELOG_URL = `${REPO_URL}/releases/latest/download/CHANGELOG.md`
+
 export type Version = { version: string, date: string, body: string }
 
 const HEADING = /^## \[([^\]]+)\](?: - (\d{4}-\d{2}-\d{2}))?\s*$/

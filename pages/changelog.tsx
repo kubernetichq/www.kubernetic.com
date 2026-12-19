@@ -5,11 +5,14 @@ import { PROSE } from "@components/posts/PostBody";
 import { GITHUB_URL } from "@components/site";
 import { getAllPosts } from "lib/api";
 import Link from "next/link";
+import { CHANGELOG_URL, renderChangelog } from "../worker/changelog";
 
 type OlderRelease = { slug: string, title: string, date: string };
 
 interface Props {
   older: OlderRelease[];
+  /** The entries, rendered by the dev server only: in the build, the Worker's. */
+  devEntries: string | null;
 }
 
 /*
@@ -37,14 +40,14 @@ const FALLBACK = `<p>The release notes are on <a href="${GITHUB_URL}/releases">G
   (WORKER_PATHS in components/site.ts), so the entries come in the HTML and
   nothing is inserted after the page shows: no text below them moves.
 */
-function Entries() {
+function Entries({ html }: { html: string | null }) {
   return (
     <div id="changelog" className={`mt-12 ${ENTRIES}`}
-      dangerouslySetInnerHTML={{ __html: FALLBACK }} suppressHydrationWarning />
+      dangerouslySetInnerHTML={{ __html: html ?? FALLBACK }} suppressHydrationWarning />
   );
 }
 
-const Changelog = ({ older }: Props) => (
+const Changelog = ({ older, devEntries }: Props) => (
   <Layout title="Changelog" description="What changes in Kubernetic, release by release: new features, changes and fixes in the desktop apps, the CLI and the Portal edition.">
     <div className="min-h-screen bg-ground text-muted antialiased">
       <HeaderSolid />
@@ -57,7 +60,7 @@ const Changelog = ({ older }: Props) => (
           Every release, newest first. One version covers the desktop apps, the CLI and the Portal edition.
         </p>
 
-        <Entries />
+        <Entries html={devEntries} />
 
         {older.length > 0 && (
           <section className="mt-20 border-t border-line pt-10">
@@ -85,7 +88,22 @@ export const getStaticProps = async () => {
   const older: OlderRelease[] = getAllPosts()
     .filter(post => post.slug.startsWith("release-"))
     .map(({ slug, title, date }) => ({ slug, title, date }));
-  return { props: { older } };
+  return { props: { older, devEntries: await devChangelog() } };
 };
+
+/*
+  The dev server (bun run start) has no Worker, but runs getStaticProps on
+  every request: it renders the entries itself, as the Worker does, so the
+  page reads as deployed. The build leaves them out (null), for the Worker.
+*/
+async function devChangelog(): Promise<string | null> {
+  if (process.env.NODE_ENV !== "development") return null;
+  try {
+    const source = await fetch(CHANGELOG_URL);
+    return source.ok ? renderChangelog(await source.text()) : null;
+  } catch {
+    return null;
+  }
+}
 
 export default Changelog;
