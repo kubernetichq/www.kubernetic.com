@@ -14,6 +14,12 @@ import { renderChangelog, REPO_URL } from "./changelog"
 
 const CHANGELOG_URL = `${REPO_URL}/releases/latest/download/CHANGELOG.md`
 
+/** The bindings wrangler.jsonc gives the Worker: keep them in step. */
+interface Env {
+  /** The static export (out/), as Cloudflare serves it. */
+  ASSETS: Fetcher
+}
+
 /** How long a rendered changelog is served before GitHub is asked again. */
 const FRESH_SECONDS = 10 * 60
 /** How long one is kept to fall back on while GitHub doesn't answer. */

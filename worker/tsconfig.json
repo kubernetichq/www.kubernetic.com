@@ -7,7 +7,7 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": []
+    "types": ["@cloudflare/workers-types"]
   },
-  "files": ["worker-configuration.d.ts", "index.ts", "changelog.ts"]
+  "files": ["index.ts", "changelog.ts"]
 }

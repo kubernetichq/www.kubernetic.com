@@ -126,8 +126,9 @@ names, and only there, for what must change without a deploy:
   most every 10 minutes, and the last one rendered is kept while GitHub
   doesn't answer, so a new tag shows within 10 minutes.
 
-`bun run test` tests it, and `bun run cf-typegen` regenerates its types
-(`worker/worker-configuration.d.ts`) after a change to `wrangler.jsonc`.
+`bun run test` tests and type-checks it, against the Workers runtime's
+types from `@cloudflare/workers-types`. Its bindings are the `Env` in
+`worker/index.ts`: add one there with its entry in `wrangler.jsonc`.
 
 `.github/workflows/ci.yml` builds every pull request and push; a push to `main`
 also runs `wrangler deploy` to https://www.kubernetic.com/. It needs the repo
