@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "files": ["index.ts", "changelog.ts"]
+  "files": ["index.ts", "changelog.ts", "latest.ts"]
 }
