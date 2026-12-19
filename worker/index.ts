@@ -10,9 +10,7 @@
   It reads public download URLs only: no token, no GitHub API, no rate limit.
   A prerelease is never "latest".
 */
-import { renderChangelog, REPO_URL } from "./changelog"
-
-const CHANGELOG_URL = `${REPO_URL}/releases/latest/download/CHANGELOG.md`
+import { CHANGELOG_URL, renderChangelog } from "./changelog"
 
 /** The bindings wrangler.jsonc gives the Worker: keep them in step. */
 interface Env {
