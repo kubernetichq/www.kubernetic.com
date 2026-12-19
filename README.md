@@ -109,12 +109,25 @@ scripts/      The landing page's screenshot script
 styles/       Global CSS and Tailwind entry points
 types/        Shared TypeScript types
 utils/        Service clients (kubernetic-admin, Stripe) and helpers
+worker/       The Worker script on the paths that change without a deploy
 ```
 
 ## Deployment
 
 The site is a static export (`output: 'export'` → `out/`) served by Cloudflare
 Workers static assets, configured in `wrangler.jsonc`.
+
+One Worker script, `worker/index.ts`, runs on the paths `run_worker_first`
+names, and only there, for what must change without a deploy:
+
+- `/changelog`: the page Next built (`pages/changelog.tsx`), filled with
+  every release's notes from the `CHANGELOG.md` attached to the latest
+  `kubernetichq/kubernetic` release (`worker/changelog.ts`). It is rendered at
+  most every 10 minutes, and the last one rendered is kept while GitHub
+  doesn't answer, so a new tag shows within 10 minutes.
+
+`bun run test` tests it, and `bun run cf-typegen` regenerates its types
+(`worker/worker-configuration.d.ts`) after a change to `wrangler.jsonc`.
 
 `.github/workflows/ci.yml` builds every pull request and push; a push to `main`
 also runs `wrangler deploy` to https://www.kubernetic.com/. It needs the repo

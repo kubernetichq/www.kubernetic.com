@@ -20,6 +20,8 @@ jobs:
       - run: bun install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The Worker on /changelog (worker/): its tests and types.
+      - run: bun run test
       # Static export into out/, plus sitemap.xml and robots.txt.
       - run: bun run build
       - uses: actions/upload-artifact@v7

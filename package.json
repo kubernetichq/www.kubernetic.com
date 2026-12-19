@@ -7,7 +7,9 @@
     "postbuild": "next-sitemap",
     "lint": "next lint",
     "export": "next export",
-    "start": "next"
+    "start": "next",
+    "test": "bun test worker && tsc -p worker",
+    "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

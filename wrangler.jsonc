@@ -2,9 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "www-kubernetic-com",
   "compatibility_date": "2026-09-01",
-  // Static assets only: no Worker script, so requests are free and unmetered.
+  // A Worker script (worker/index.ts) for what changes without a deploy of the
+  // site: the changelog, read from the latest GitHub Release. It runs only on
+  // the paths run_worker_first names; every other request is a static asset,
+  // free and unmetered. Free plan: 100k Worker requests a day per account,
+  // past which these paths fail until midnight UTC and nothing is billed.
+  "main": "worker/index.ts",
   "assets": {
     "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/changelog"],
     // /pricing serves pricing.html, matching Next's trailingSlash: false.
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
