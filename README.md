@@ -125,8 +125,13 @@ names, and only there, for what must change without a deploy:
   `kubernetichq/kubernetic` release (`worker/changelog.ts`). It is rendered at
   most every 10 minutes, and the last one rendered is kept while GitHub
   doesn't answer, so a new tag shows within 10 minutes.
+- `/desktop/latest.json`: the `latest.json` attached to the latest
+  `kubernetichq/kubernetic` release, which every v5 install checks for a newer
+  version (`worker/latest.ts`). Same 10 minutes, and the last good one is kept
+  while GitHub doesn't answer or answers with what isn't one; a 503 while
+  there is none at all.
 
-The site links to these paths as whole page loads, never Next client-side
+The site links to its pages among these paths as whole page loads, never Next client-side
 navigations, which would render the page as built without the Worker's
 content: list each in `WORKER_PATHS` (`components/site.ts`) too.
 

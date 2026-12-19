@@ -6,11 +6,14 @@
   - /changelog: the page Next built (pages/changelog.tsx), filled with every
     release's notes from the CHANGELOG.md attached to the latest GitHub
     Release, so the page follows each tag within minutes (K-301).
+  - /desktop/latest.json: the latest.json attached to the latest GitHub
+    Release, which every v5 install checks for a newer version (K-290).
 
   It reads public download URLs only: no token, no GitHub API, no rate limit.
   A prerelease is never "latest".
 */
 import { CHANGELOG_URL, renderChangelog } from "./changelog"
+import { checkLatest, LATEST_URL } from "./latest"
 
 /** The bindings wrangler.jsonc gives the Worker: keep them in step. */
 interface Env {
@@ -18,15 +21,16 @@ interface Env {
   ASSETS: Fetcher
 }
 
-/** How long a rendered changelog is served before GitHub is asked again. */
+/** How long what is made from a release's file is served before GitHub is asked again. */
 const FRESH_SECONDS = 10 * 60
-/** How long one is kept to fall back on while GitHub doesn't answer. */
+/** How long it is kept to fall back on while GitHub doesn't answer. */
 const KEEP_SECONDS = 7 * 24 * 60 * 60
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === "/changelog") return changelogPage(request, env, ctx)
+    if (url.pathname === "/desktop/latest.json") return latestJson(request, ctx)
     return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>
@@ -39,7 +43,7 @@ async function changelogPage(request: Request, env: Env, ctx: ExecutionContext):
   const shell = await env.ASSETS.fetch(new Request(request.url, { method: request.method, headers }))
   if (!shell.ok) return shell
 
-  const html = await changelogHtml(ctx)
+  const html = await fromLatestRelease(CHANGELOG_URL, renderChangelog, ctx)
   const response = new Response(shell.body, shell)
   // Asked again on each visit, as every page of the site is: a page kept
   // longer would name the CSS and scripts of a deploy that is gone.
@@ -51,33 +55,62 @@ async function changelogPage(request: Request, env: Env, ctx: ExecutionContext):
     .transform(response)
 }
 
+async function latestJson(request: Request, ctx: ExecutionContext): Promise<Response> {
+  // Public, and read from wherever an install runs, a web view included.
+  const cors = { "Access-Control-Allow-Origin": "*" }
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { ...cors, Allow: "GET, HEAD" } })
+  }
+  const json = await fromLatestRelease(LATEST_URL, checkLatest, ctx)
+  if (json === null) {
+    return new Response("No latest.json to serve: no release has one, or GitHub isn't answering.\n", {
+      status: 503,
+      headers: { ...cors, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "600" },
+    })
+  }
+  return new Response(request.method === "HEAD" ? null : json, {
+    headers: {
+      ...cors,
+      "Content-Type": "application/json; charset=utf-8",
+      // Each check comes here, where the edge cache keeps GitHub to one
+      // request per 10 minutes: nothing between the install and here keeps it.
+      "Cache-Control": "no-cache",
+    },
+  })
+}
+
 /**
- * The rendered changelog, from the edge cache while it is fresh. Past that
- * GitHub is asked again; if it doesn't answer, the last one rendered is kept.
- * Null when there is none at all.
+ * What `make` makes of a file attached to the latest release, from the edge
+ * cache while it is fresh. Past that GitHub is asked again; if it doesn't
+ * answer, or answers with what `make` turns down (null), the last one made is
+ * kept. Null when there is none at all.
  */
-async function changelogHtml(ctx: ExecutionContext): Promise<string | null> {
+async function fromLatestRelease(
+  url: string,
+  make: (source: string) => string | null,
+  ctx: ExecutionContext,
+): Promise<string | null> {
   const cache = caches.default
-  const key = new Request(`${CHANGELOG_URL}#rendered`)
+  const key = new Request(`${url}#made`)
   const cached = await cache.match(key)
-  const renderedAt = Number(cached?.headers.get("X-Rendered-At") ?? 0)
-  if (cached && Date.now() - renderedAt < FRESH_SECONDS * 1000) return cached.text()
+  const madeAt = Number(cached?.headers.get("X-Made-At") ?? 0)
+  if (cached && Date.now() - madeAt < FRESH_SECONDS * 1000) return cached.text()
 
   try {
-    const source = await fetch(CHANGELOG_URL, { redirect: "follow" })
-    if (!source.ok) throw new Error(`${CHANGELOG_URL}: ${source.status}`)
-    const html = renderChangelog(await source.text())
-    if (html === null) throw new Error(`${CHANGELOG_URL}: no released version`)
-    ctx.waitUntil(cache.put(key, new Response(html, {
+    const source = await fetch(url, { redirect: "follow" })
+    if (!source.ok) throw new Error(`${source.status}`)
+    const made = make(await source.text())
+    if (made === null) throw new Error("not what a release attaches")
+    ctx.waitUntil(cache.put(key, new Response(made, {
       headers: {
-        "Content-Type": "text/html; charset=utf-8",
+        "Content-Type": "text/plain; charset=utf-8",
         "Cache-Control": `public, max-age=${KEEP_SECONDS}`,
-        "X-Rendered-At": String(Date.now()),
+        "X-Made-At": String(Date.now()),
       },
     })))
-    return html
+    return made
   } catch (err) {
-    console.error("changelog:", err)
+    console.error(`${url}:`, err)
     return cached ? cached.text() : null
   }
 }
