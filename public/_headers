@@ -1,0 +1,5 @@
+# Cloudflare static assets: everything under /_next/static/ has a content hash in its name, so it never
+# changes and browsers can keep it for a year without asking again. Without this every refresh
+# revalidated the font and CSS, and the fallback font showed until they came back.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
