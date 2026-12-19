@@ -126,6 +126,10 @@ names, and only there, for what must change without a deploy:
   most every 10 minutes, and the last one rendered is kept while GitHub
   doesn't answer, so a new tag shows within 10 minutes.
 
+The site links to these paths as whole page loads, never Next client-side
+navigations, which would render the page as built without the Worker's
+content: list each in `WORKER_PATHS` (`components/site.ts`) too.
+
 `bun run test` tests and type-checks it, against the Workers runtime's
 types from `@cloudflare/workers-types`. Its bindings are the `Env` in
 `worker/index.ts`: add one there with its entry in `wrangler.jsonc`.

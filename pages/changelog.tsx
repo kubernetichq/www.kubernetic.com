@@ -5,7 +5,6 @@ import { PROSE } from "@components/posts/PostBody";
 import { GITHUB_URL } from "@components/site";
 import { getAllPosts } from "lib/api";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 
 type OlderRelease = { slug: string, title: string, date: string };
 
@@ -28,32 +27,19 @@ const ENTRIES = [
   "[&_.changelog-meta]:mt-0 [&_.changelog-meta]:text-sm",
 ].join(" ");
 
-/** What #changelog holds until the Worker fills it: GitHub's Releases. */
-const FALLBACK = `<p data-changelog-fallback>The release notes are on <a href="${GITHUB_URL}/releases">GitHub</a>.</p>`;
+/** What #changelog holds when the Worker has no notes to fill it with: GitHub's Releases. */
+const FALLBACK = `<p>The release notes are on <a href="${GITHUB_URL}/releases">GitHub</a>.</p>`;
 
 /*
   #changelog's content is never React's: dangerouslySetInnerHTML, which
-  hydration leaves as served, so the Worker's entries stay. A client-side
-  navigation here (a Next Link) never reaches the Worker and gets the
-  fallback: the entries are then read from the page as the Worker serves it.
+  hydration leaves as served, so the Worker's entries stay. The page is
+  always loaded whole from the server, never by a client-side navigation
+  (WORKER_PATHS in components/site.ts), so the entries come in the HTML and
+  nothing is inserted after the page shows: no text below them moves.
 */
 function Entries() {
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = box.current;
-    if (!el?.querySelector("[data-changelog-fallback]")) return;
-    let cancelled = false;
-    fetch("/changelog")
-      .then(r => (r.ok ? r.text() : ""))
-      .then(html => {
-        const filled = new DOMParser().parseFromString(html, "text/html").getElementById("changelog");
-        if (!cancelled && filled && !filled.querySelector("[data-changelog-fallback]")) el.innerHTML = filled.innerHTML;
-      })
-      .catch(() => { /* The fallback stays: GitHub's Releases. */ });
-    return () => { cancelled = true; };
-  }, []);
   return (
-    <div id="changelog" ref={box} className={`mt-12 ${ENTRIES}`}
+    <div id="changelog" className={`mt-12 ${ENTRIES}`}
       dangerouslySetInnerHTML={{ __html: FALLBACK }} suppressHydrationWarning />
   );
 }

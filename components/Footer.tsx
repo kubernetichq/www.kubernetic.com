@@ -1,7 +1,7 @@
 import Link from "next/link"
 import React from "react"
 import Logo from "./Logo"
-import { DISCORD_URL, GITHUB_URL } from "./site"
+import { DISCORD_URL, GITHUB_URL, servedByWorker } from "./site"
 
 type FooterLink = { to: string, title: string }
 
@@ -32,6 +32,8 @@ const COLUMNS: { title: string, links: FooterLink[] }[] = [
   },
 ]
 
+const LINK = "text-sm text-muted hover:text-ink transition-colors"
+
 export default function Footer() {
   return (
     <footer className="bg-ground border-t border-line text-muted">
@@ -46,10 +48,13 @@ export default function Footer() {
             <ul className="mt-3 space-y-2">
               {c.links.map(l => (
                 <li key={l.to}>
-                  <Link href={l.to} className="text-sm text-muted hover:text-ink transition-colors"
-                    {...(l.to.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
-                    {l.title}
-                  </Link>
+                  {servedByWorker(l.to)
+                    // A whole page load, so the Worker fills it: see WORKER_PATHS.
+                    ? <a href={l.to} className={LINK}>{l.title}</a>
+                    : <Link href={l.to} className={LINK}
+                        {...(l.to.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}>
+                        {l.title}
+                      </Link>}
                 </li>
               ))}
             </ul>
