@@ -29,6 +29,8 @@ jobs:
           name: site
           path: out/
           include-hidden-files: true
+          # Only the deploy job, minutes later, reads it.
+          retention-days: 1
 
   deploy:
     needs: build
