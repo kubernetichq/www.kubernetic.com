@@ -35,27 +35,26 @@ export default function CTAButton() {
         className="inline-flex items-center rounded-r-lg border-l border-white/20 bg-primary hover:bg-primary-hover px-3 text-white cursor-pointer transition-colors">
         <DropdownIcon />
       </button>
-      {isOpen && (
-        <div className="absolute left-0 top-full z-20 mt-2 w-full min-w-64 rounded-lg border border-line bg-panel p-1.5 text-left shadow-xl">
-          <ul aria-label="Other platforms">
-            {OTHERS.map(({ installer, icon }) => (
-              <li key={installer.url}>
-                <a href={installer.url} onClick={() => trackEvent(DOWNLOAD_EVENT, downloadProps(installer, version))}
-                  className="flex items-center w-full rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-white/10 hover:text-ink transition-colors">
-                  {icon}
-                  {installer.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 border-t border-line px-3 pt-2 pb-1 text-xs leading-5 text-muted">
-            {version && `Version ${version}. `}Linux needs GTK 4 and WebKitGTK 6.0.{" "}
-            <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">Release notes</a>
-            {" · "}
-            <a href={CHECKSUMS_URL} className="underline hover:text-ink">Checksums</a>
-          </p>
-        </div>
-      )}
+      {/* Always in the page, hidden while closed: what reads the HTML without opening it finds every link. */}
+      <div hidden={!isOpen} className="absolute left-0 top-full z-20 mt-2 w-full min-w-64 rounded-lg border border-line bg-panel p-1.5 text-left shadow-xl">
+        <ul aria-label="Other platforms">
+          {OTHERS.map(({ installer, icon }) => (
+            <li key={installer.url}>
+              <a href={installer.url} onClick={() => trackEvent(DOWNLOAD_EVENT, downloadProps(installer, version))}
+                className="flex items-center w-full rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-white/10 hover:text-ink transition-colors">
+                {icon}
+                {installer.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 border-t border-line px-3 pt-2 pb-1 text-xs leading-5 text-muted">
+          {version && `Version ${version}. `}Linux needs GTK 4 and WebKitGTK 6.0.{" "}
+          <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">Release notes</a>
+          {" · "}
+          <a href={CHECKSUMS_URL} className="underline hover:text-ink">Checksums</a>
+        </p>
+      </div>
     </div>
   )
 }
