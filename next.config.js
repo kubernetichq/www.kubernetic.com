@@ -15,5 +15,8 @@ module.exports = (phase) => ({
   // Cloudflare does from there: any /preview/<slug> serves the preview page.
   ...(phase === PHASE_DEVELOPMENT_SERVER && {
     rewrites: async () => [{ source: '/preview/:slug', destination: '/preview/demo' }],
+    // Nor does it run the Worker: the live site's answers stand in.
+    redirects: async () => ['/desktop/latest.json', '/download/:name'].map((source) => (
+      { source, destination: `https://www.kubernetic.com${source}`, permanent: false })),
   }),
 })

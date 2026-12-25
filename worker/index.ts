@@ -8,12 +8,14 @@
     Release, so the page follows each tag within minutes (K-301).
   - /desktop/latest.json: the latest.json attached to the latest GitHub
     Release, which every v5 install checks for a newer version (K-290).
+  - /download/<name>: the site's download links, each sent to that file of the
+    release latest.json names, so they need no deploy either.
 
   It reads public download URLs only: no token, no GitHub API, no rate limit.
   A prerelease is never "latest".
 */
 import { CHANGELOG_URL, renderChangelog } from "./changelog"
-import { checkLatest, LATEST_URL } from "./latest"
+import { checkLatest, downloadUrl, isDownload, LATEST_URL } from "./latest"
 
 /** The bindings wrangler.jsonc gives the Worker: keep them in step. */
 interface Env {
@@ -31,6 +33,8 @@ export default {
     const url = new URL(request.url)
     if (url.pathname === "/changelog") return changelogPage(request, env, ctx)
     if (url.pathname === "/desktop/latest.json") return latestJson(request, ctx)
+    const download = /^\/download\/([^/]+)$/.exec(url.pathname)?.[1]
+    if (download && isDownload(download)) return downloadRedirect(download, ctx)
     return env.ASSETS.fetch(request)
   },
 } satisfies ExportedHandler<Env>
@@ -77,6 +81,12 @@ async function latestJson(request: Request, ctx: ExecutionContext): Promise<Resp
       "Cache-Control": "no-cache",
     },
   })
+}
+
+async function downloadRedirect(name: string, ctx: ExecutionContext): Promise<Response> {
+  const latest = await fromLatestRelease(LATEST_URL, checkLatest, ctx)
+  // Never kept: the next release moves it.
+  return new Response(null, { status: 302, headers: { Location: downloadUrl(name, latest), "Cache-Control": "no-store" } })
 }
 
 /**
