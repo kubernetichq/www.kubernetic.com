@@ -19,7 +19,7 @@ import { useEffect, useState } from "react"
 // The Desktop edition's installers: the same public release the landing page offers.
 const DOWNLOADS = [
   { installer: MAC, icon: <AppleIcon /> },
-  { installer: WINDOWS, icon: <WinIcon /> },
+  ...WINDOWS.map(installer => ({ installer, icon: <WinIcon /> })),
 ]
 
 const STOPS: Stop[] = [
@@ -165,7 +165,7 @@ export default function Preview() {
           <div id="download" className="mt-6">
             <div className="flex flex-wrap justify-center gap-3">
               {DOWNLOADS.map(({ installer, icon }) => (
-                <a key={installer.os} href={installer.url} onClick={() => track(`download-${installer.os}`)}
+                <a key={installer.url} href={installer.url} onClick={() => track(`download-${installer.os}`)}
                   className="inline-flex items-center rounded-lg border border-white/20 hover:border-white/40 text-white font-semibold px-5 py-3">
                   {icon}
                   {installer.label}
