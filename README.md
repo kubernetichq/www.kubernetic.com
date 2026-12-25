@@ -70,9 +70,12 @@ Linux binaries. They are served by GitHub, so Plausible only sees them through t
 release as `version`. `Download` has to exist as a goal on the kubernetic.com
 site in Plausible to show up on its dashboard.
 
-A new release is one change: `DESKTOP_VERSION` in `components/downloads.ts`
-names the release's tag and files, and tags the event. Both the landing page
-and the preview page take their links from there.
+A new release needs no change here. The links (`components/downloads.ts`) are
+paths of the site, `/download/mac`, `/download/windows-arm64` and so on, which
+the Worker sends to the latest release's files (see Deployment). The version
+shown beside them, and in the event, is read from `/desktop/latest.json`: on
+the landing page only once a visitor reaches for the button, so the event has
+none when the click came first.
 
 ## Country
 
@@ -130,6 +133,9 @@ names, and only there, for what must change without a deploy:
   version (`worker/latest.ts`). Same 10 minutes, and the last good one is kept
   while GitHub doesn't answer or answers with what isn't one; a 503 while
   there is none at all.
+- `/download/<name>`: the download links, a redirect to that platform's file
+  as the same `latest.json` names it (`downloadUrl` in `worker/latest.ts`), or
+  to the latest release's page while there is none.
 
 The site links to its pages among these paths as whole page loads, never Next client-side
 navigations, which would render the page as built without the Worker's

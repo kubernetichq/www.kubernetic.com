@@ -1,4 +1,4 @@
-import { CHECKSUMS_URL, DESKTOP_VERSION, MAC, RELEASE_URL, WINDOWS } from "@components/downloads"
+import { CHECKSUMS_URL, MAC, RELEASE_URL, WINDOWS, useLatestVersion } from "@components/downloads"
 import { AppleIcon, WinIcon } from "@components/Icons"
 import Layout from "@components/layouts/Layout"
 import Logo from "@components/Logo"
@@ -65,6 +65,7 @@ const FAQ = [
 
 export default function Preview() {
   const [client, setClient] = useState("")
+  const version = useLatestVersion()
   useEffect(() => setClient(window.location.pathname.split("/")[2] || ""), [])
   const track = (action: string) => trackEvent(PREVIEW_EVENT, { client, action })
 
@@ -173,7 +174,7 @@ export default function Preview() {
               ))}
             </div>
             <p className="mt-4 text-xs text-slate-500">
-              Version {DESKTOP_VERSION}. On a Mac it replaces Kubernetic 4.x. For Linux, see the{" "}
+              {version && `Version ${version}. `}On a Mac it replaces Kubernetic 4.x. For Linux, see the{" "}
               <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-slate-300">release</a>.{" "}
               <a href={CHECKSUMS_URL} className="underline hover:text-slate-300">
                 SHA-256 checksums
