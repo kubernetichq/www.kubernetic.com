@@ -4,7 +4,7 @@ import { CHECKSUMS_URL, DESKTOP_VERSION, LINUX, MAC, RELEASE_URL, WINDOWS, downl
 import { AppleIcon, DropdownIcon, LinuxIcon, WinIcon } from "./Icons"
 
 const OTHERS: { installer: Installer, icon: ReactNode }[] = [
-  { installer: WINDOWS, icon: <WinIcon /> },
+  ...WINDOWS.map(installer => ({ installer, icon: <WinIcon /> })),
   ...LINUX.map(installer => ({ installer, icon: <LinuxIcon /> })),
 ]
 

@@ -63,10 +63,10 @@ allowed, and after completion a redirect to
 
 The Desktop edition's installers are the files attached to its GitHub Release
 in [kubernetichq/kubernetic](https://github.com/kubernetichq/kubernetic/releases)
-(`make release` there): the macOS `.dmg`, the Windows `.exe` and the two Linux
-binaries. They are served by GitHub, so Plausible only sees them through the
+(`make release` there): the macOS `.dmg`, the two Windows `.exe`s and the two
+Linux binaries. They are served by GitHub, so Plausible only sees them through the
 `Download` event the download buttons fire, with the platform as `os` (`mac`,
-`windows`, `linux`), the CPU as `arch` for Linux (`amd64`, `arm64`) and the
+`windows`, `linux`), the CPU as `arch` for Windows and Linux (`amd64`, `arm64`) and the
 release as `version`. `Download` has to exist as a goal on the kubernetic.com
 site in Plausible to show up on its dashboard.
 
