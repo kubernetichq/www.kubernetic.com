@@ -174,10 +174,9 @@ white on the dark site, with the name in Geist Semibold (`components/Logo.tsx`).
 
 ## Links
 
-Where the site sends people (the GitHub repo, the Discord, the booking page)
-lives in `components/site.ts`. `DISCORD_URL` is empty until the Discord exists,
-and every Discord link is hidden while it is. The site doesn't link to
-docs.kubernetic.com until the docs cover v5.
+Where the site sends people (the GitHub repo, the docs, the Discord, the
+booking page) lives in `components/site.ts`. `DISCORD_URL` is empty until the
+Discord exists, and every Discord link is hidden while it is.
 
 ## Assets
 

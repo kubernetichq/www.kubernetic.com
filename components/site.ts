@@ -12,6 +12,9 @@ export const GITHUB_URL = "https://github.com/kubernetichq/kubernetic"
  */
 export const DISCORD_URL = "https://discord.gg/rwMKFKtCv4"
 
+/** The docs, for v5. */
+export const DOCS_URL = "https://docs.kubernetic.com"
+
 /** The 30-minute call: opened in a new tab, so the page stays open. */
 export const BOOK_CALL_URL = "https://cal.com/dimitris-kapanidis-exiddk/kubernetic-5-demo"
 

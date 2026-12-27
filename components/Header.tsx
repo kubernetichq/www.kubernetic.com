@@ -3,12 +3,12 @@ import React, { useEffect, useState } from "react"
 import { useRouter } from 'next/router'
 import Logo from './Logo'
 import { DiscordIcon, GitHubIcon } from './Icons'
-import { DISCORD_URL, GITHUB_URL } from './site'
+import { DISCORD_URL, DOCS_URL, GITHUB_URL } from './site'
 
 type HeaderLinkProps = { to: string, title: string, icon?: React.ReactNode }
 
-// No docs.kubernetic.com until the docs are rewritten for v5 (K-273): the repo and the Discord instead.
 const links: HeaderLinkProps[] = [
+  { to: DOCS_URL, title: "Docs" },
   { to: "/pricing", title: "Pricing" },
   { to: "/blog", title: "Blog" },
   { to: GITHUB_URL, title: "GitHub", icon: <GitHubIcon className="h-4 w-4" /> },

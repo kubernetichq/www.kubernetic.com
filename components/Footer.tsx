@@ -1,7 +1,7 @@
 import Link from "next/link"
 import React from "react"
 import Logo from "./Logo"
-import { DISCORD_URL, GITHUB_URL, servedByWorker } from "./site"
+import { DISCORD_URL, DOCS_URL, GITHUB_URL, servedByWorker } from "./site"
 
 type FooterLink = { to: string, title: string }
 
@@ -12,6 +12,7 @@ const COLUMNS: { title: string, links: FooterLink[] }[] = [
       { to: "/#download", title: "Download" },
       { to: "/#demo", title: "Live demo" },
       { to: "/pricing", title: "Pricing" },
+      { to: DOCS_URL, title: "Docs" },
       { to: "/changelog", title: "Changelog" },
     ],
   },
