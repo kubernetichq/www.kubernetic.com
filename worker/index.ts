@@ -7,7 +7,8 @@
     release's notes from the CHANGELOG.md attached to the latest GitHub
     Release, so the page follows each tag within minutes (K-301).
   - /desktop/latest.json: the latest.json attached to the latest GitHub
-    Release, which every v5 install checks for a newer version (K-290).
+    Release, which every v5 install checks for a newer version (K-290). Each
+    check is counted, with no identifier (K-296).
   - /download/<name>: the site's download links, each sent to that file of the
     release latest.json names, so they need no deploy either.
 
@@ -15,12 +16,15 @@
   A prerelease is never "latest".
 */
 import { CHANGELOG_URL, renderChangelog } from "./changelog"
+import { checkPoint } from "./checks"
 import { checkLatest, downloadUrl, isDownload, LATEST_URL } from "./latest"
 
 /** The bindings wrangler.jsonc gives the Worker: keep them in step. */
 interface Env {
   /** The static export (out/), as Cloudflare serves it. */
   ASSETS: Fetcher
+  /** Where update checks are counted (worker/checks.ts). */
+  UPDATE_CHECKS: AnalyticsEngineDataset
 }
 
 /** How long what is made from a release's file is served before GitHub is asked again. */
@@ -32,7 +36,7 @@ export default {
   async fetch(request, env, ctx): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === "/changelog") return changelogPage(request, env, ctx)
-    if (url.pathname === "/desktop/latest.json") return latestJson(request, ctx)
+    if (url.pathname === "/desktop/latest.json") return latestJson(request, env, ctx)
     const download = /^\/download\/([^/]+)$/.exec(url.pathname)?.[1]
     if (download && isDownload(download)) return downloadRedirect(download, ctx)
     return env.ASSETS.fetch(request)
@@ -59,12 +63,16 @@ async function changelogPage(request: Request, env: Env, ctx: ExecutionContext):
     .transform(response)
 }
 
-async function latestJson(request: Request, ctx: ExecutionContext): Promise<Response> {
+async function latestJson(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
   // Public, and read from wherever an install runs, a web view included.
   const cors = { "Access-Control-Allow-Origin": "*" }
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers: { ...cors, Allow: "GET, HEAD" } })
   }
+  // Whatever it is answered below: an install that gets no answer asks again
+  // only the next day.
+  const check = request.method === "GET" ? checkPoint(new URL(request.url)) : null
+  if (check) env.UPDATE_CHECKS.writeDataPoint(check)
   const json = await fromLatestRelease(LATEST_URL, checkLatest, ctx)
   if (json === null) {
     return new Response("No latest.json to serve: no release has one, or GitHub isn't answering.\n", {
