@@ -21,6 +21,12 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  // One data point per update check, with no identifier (worker/checks.ts),
+  // read by `bun run active-installs`. Kept three months. Free plan: 100k
+  // data points written and 10k queries a day.
+  "analytics_engine_datasets": [
+    { "binding": "UPDATE_CHECKS", "dataset": "kubernetic_update_checks" }
+  ],
   "routes": [
     { "pattern": "www.kubernetic.com", "custom_domain": true }
   ]

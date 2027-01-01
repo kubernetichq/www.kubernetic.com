@@ -23,6 +23,8 @@ Other scripts:
 | `bun run start`   | Start the Next.js dev server                              |
 | `bun run build`   | Production build, followed by sitemap generation          |
 | `bun run lint`    | Run ESLint via `next lint`                                |
+| `bun run test`    | Test and type-check the Worker and the scripts            |
+| `bun run active-installs` | Estimate a month's active installs (see Active installs) |
 
 ## Configuration
 
@@ -76,6 +78,35 @@ the Worker sends to the latest release's files (see Deployment). The version
 shown beside them, and in the event, is read from `/desktop/latest.json`: on
 the landing page only once a visitor reaches for the button, so the event has
 none when the click came first.
+
+## Active installs
+
+Every install of Kubernetic asks `/desktop/latest.json` for a newer version at
+most once a day, saying only its version, edition and platform. The Worker
+writes one [Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/)
+data point per check with just that (`worker/checks.ts`): no identifier, no IP
+address, nothing else of the request. The site's own reads of the file say
+none of it and aren't counted.
+
+```shell
+bun run active-installs            # last month
+bun run active-installs 2027-01    # that month; the current one, so far
+```
+
+It prints the month's checks and an estimate of the active installs, by
+edition, version and OS, reading Cloudflare as whoever `wrangler login` signed
+in (or by `CLOUDFLARE_API_TOKEN`, with Account Analytics: Read).
+
+**It is an estimate: say so wherever the number is shown.** With no identifier,
+it is checks ÷ days, the installs active on an average day. An install used
+once a week counts as a seventh, one with checks turned off not at all (the
+Portal edition's are off unless its config sets `updates.check`), and a check
+someone asks for, or a restart of the Portal edition, counts again. Versions
+before 5.1.1 don't check. Only whole days (UTC) are counted, so the
+first month's number covers only the days since counting started.
+
+Cloudflare keeps data points for three months: note a month's number before
+then to keep it.
 
 ## Country
 
@@ -132,7 +163,7 @@ names, and only there, for what must change without a deploy:
   `kubernetichq/kubernetic` release, which every v5 install checks for a newer
   version (`worker/latest.ts`). Same 10 minutes, and the last good one is kept
   while GitHub doesn't answer or answers with what isn't one; a 503 while
-  there is none at all.
+  there is none at all. Each check is counted (see Active installs).
 - `/download/<name>`: the download links, a redirect to that platform's file
   as the same `latest.json` names it (`downloadUrl` in `worker/latest.ts`), or
   to the latest release's page while there is none.

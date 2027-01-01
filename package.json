@@ -8,7 +8,8 @@
     "lint": "next lint",
     "export": "next export",
     "start": "next",
-    "test": "bun test worker && tsc -p worker"
+    "test": "bun test worker scripts && tsc -p worker",
+    "active-installs": "bun scripts/active-installs.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
